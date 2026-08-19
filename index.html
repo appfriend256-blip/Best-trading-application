@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="en" id="htmlRoot">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title id="pageTitle">Profit Market Pro - Ultimate Trading Platform</title>
+    <!-- Dynamic Manifest Base64 generated from Logo -->
+    <link id="pwaManifestLink" rel="manifest" href="data:application/manifest+json;base64,eyJuYW1lIjoiUHJvZml0IE1hcmtldCBQcm8iLCJzaG9ydF9uYW1lIjoiUHJvZml0TWFya2V0Iiwic3RhcnRfdXJsIjoiLi8iLCJkaXNwbGF5Ijoic3RhbmRhbG9uZSIsImJhY2tncm91bmRfY29sb3IiOiIjMDUwQjE0IiwidGhlbWVfY29sb3IiOiIjRkFDQzE1IiwiaWNvbnMiOlt7InNyYyI6Imh0dHBzOi8vaS5pbWd1ci5jb20venVDYXA4ci5wbmciLCJzaXplcyI6IjUxMng1MTIiLCJ0eXBlIjoiaW1hZ2UvcG5nIn1dfQ==">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lightweight-charts@4.1.1/dist/lightweight-charts.standalone.production.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://unpkg.com/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brandDark: '#050B14',
+                        brandBlue: '#0F172A',
+                        brandGold: '#FACC15',
+                        brandAccent: '#3B82F6',
+                        brandPurple: '#8B5CF6',
+                        brandNeonRed: '#FF0055'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes multiColorGlow {
+            0% { border-color: #FACC15; box-shadow: 0 0 25px rgba(250, 204, 21, 0.7); filter: hue-rotate(0deg); }
+            33% { border-color: #3B82F6; box-shadow: 0 0 25px rgba(59, 130, 246, 0.7); filter: hue-rotate(120deg); }
+            66% { border-color: #FF0055; box-shadow: 0 0 25px rgba(255, 0, 85, 0.7); filter: hue-rotate(240deg); }
+            100% { border-color: #FACC15; box-shadow: 0 0 25px rgba(250, 204, 21, 0.7); filter: hue-rotate(360deg); }
+        }
+        .neon-glow-box { animation: multiColorGlow 8s infinite; }
+        
+        @keyframes bgMultiShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .multi-bg-animate {
+            background: linear-gradient(270deg, #050B14, #1E1B4B, #311030, #0F172A);
+            background-size: 800% 800%;
+            animation: bgMultiShift 15s ease infinite;
+        }
+
+        @keyframes marquee {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+        .animate-marquee { display: inline-block; animation: marquee 25s linear infinite; }
+        
+        @keyframes centerPopUp {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+            70% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+        .center-celebration-popup { 
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: centerPopUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body class="multi-bg-animate text-white font-sans antialiased overflow-x-hidden selection:bg-brandGold selection:text-black min-h-screen pb-24">
+
+    <!-- Center Screen Win/Loss Celebration Popup -->
+    <div id="centerResultPopup" class="hidden w-11/12 max-w-sm p-6 rounded-3xl shadow-[0_0_50px_rgba(0,0,0,0.9)] center-celebration-popup border-4 text-center backdrop-blur-xl">
+        <div id="popupContent" class="flex flex-col items-center justify-center space-y-3">
+            <div id="popupIconBox" class="w-16 h-16 rounded-full flex items-center justify-center text-3xl shadow-lg"></div>
+            <h3 id="popupTitle" class="text-base font-black uppercase tracking-wider"></h3>
+            <p id="popupDesc" class="text-sm font-extrabold"></p>
+            <button onclick="closeCenterPopup(); speakText(currentLang==='bn'?'চালিয়ে যান':'Continue');" class="mt-2 bg-white text-black px-6 py-2 rounded-xl font-black text-xs shadow-lg" data-en="CONTINUE" data-bn="চালিয়ে যান">CONTINUE</button>
+        </div>
+    </div>
+
+    <!-- Splash Screen with Persistent Logo -->
+    <div id="splashScreen" class="fixed inset-0 bg-brandDark z-50 flex flex-col justify-center items-center">
+        <div id="splashLogo" class="w-24 h-24 bg-gradient-to-tr from-yellow-400 via-blue-500 to-purple-600 rounded-3xl flex items-center justify-center text-brandDark font-black text-4xl shadow-[0_0_40px_rgba(250,204,21,0.6)] mb-4 animate-bounce overflow-hidden">PM</div>
+        <h1 class="text-xl font-black text-yellow-400 tracking-wider">PROFIT MARKET PRO</h1>
+        <p class="text-xs text-slate-400 mt-1">Secure Trading & Fast Earning Portal</p>
+    </div>
+
+    <!-- Auth Modal -->
+    <div id="authModal" class="fixed inset-0 bg-black/95 hidden justify-center items-center p-3 z-40 backdrop-blur-md">
+        <div class="bg-brandBlue p-6 rounded-3xl border-2 border-yellow-500 w-full max-w-sm shadow-[0_0_30px_rgba(250,204,21,0.3)]">
+            <div class="text-center mb-5">
+                <div id="authLogoDisplay" class="w-14 h-14 mx-auto bg-gradient-to-tr from-yellow-500 to-blue-600 rounded-2xl flex items-center justify-center text-brandDark font-extrabold text-2xl mb-2 shadow-lg overflow-hidden">PM</div>
+                <h2 class="text-lg font-extrabold text-yellow-400">Profit Market Pro</h2>
+                <p class="text-xs text-slate-400" data-en="Secure Trading & Instant Earning" data-bn="নিরাপদ ট্রেডিং এবং ইনস্ট্যান্ট আর্নিং">Secure Trading & Instant Earning</p>
+            </div>
+            <div class="space-y-3">
+                <input type="text" id="authName" placeholder="Full Name" class="w-full bg-brandDark border border-slate-700 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-yellow-500">
+                <input type="tel" id="authPhone" placeholder="Phone Number" class="w-full bg-brandDark border border-slate-700 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-yellow-500">
+                <input type="email" id="authEmail" placeholder="Gmail Address" class="w-full bg-brandDark border border-slate-700 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-yellow-500">
+                <input type="text" id="authReferral" placeholder="Referral Code (Optional)" class="w-full bg-brandDark border border-slate-700 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-yellow-500">
+                <button onclick="handleAuth(); speakText(currentLang==='bn'?'ট্রেডিং শুরু হচ্ছে':'Starting trading');" class="w-full bg-gradient-to-r from-yellow-500 to-amber-600 text-brandDark font-extrabold py-3 rounded-xl text-xs transition shadow-xl mt-2" data-en="Start Secure Trading" data-bn="ট্রেডিং শুরু করুন">Start Secure Trading</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header Section -->
+    <header class="bg-brandBlue/90 border-b-2 border-yellow-500/40 sticky top-0 z-20 px-3 py-2.5 flex justify-between items-center shadow-2xl neon-glow-box backdrop-blur-md">
+        <div class="flex items-center space-x-2.5 cursor-pointer" onclick="handleLogoClick(); speakText(currentLang==='bn'?'প্রফিট মার্কেট প্রো':'Profit Market Pro');">
+            <div id="companyLogo" class="w-9 h-9 bg-gradient-to-tr from-yellow-400 via-blue-500 to-purple-600 text-brandDark font-extrabold rounded-xl flex items-center justify-center text-sm shadow-md overflow-hidden border border-white/20">PM</div>
+            <div>
+                <h1 class="text-xs font-black tracking-wider text-yellow-400 leading-tight">PROFIT MARKET</h1>
+                <span class="text-[9px] text-blue-400 font-bold block" data-en="PRO TRADING PORTAL" data-bn="প্রো ট্রেডিং পোর্টাল">PRO TRADING PORTAL</span>
+            </div>
+        </div>
+
+        <div class="flex items-center space-x-1.5">
+            <button onclick="toggleLanguage()" id="langSwitchBtn" class="bg-brandDark text-yellow-400 px-2 py-1.5 rounded-lg font-bold text-[10px] border border-slate-700 shadow">BN / EN</button>
+            
+            <div class="bg-brandDark px-2 py-1 rounded-lg border border-slate-700 text-right cursor-pointer" onclick="speakText(currentLang==='bn'?'আপনার ব্যালেন্স ' + document.getElementById('userBalance').innerText:'Your balance is ' + document.getElementById('userBalance').innerText)">
+                <span class="text-[8px] text-slate-400 block" id="walletLabel" data-en="Balance:" data-bn="ব্যালেন্স:">Balance:</span>
+                <span class="text-xs font-extrabold text-yellow-400" id="userBalance">₹0.00</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Scrolling Offer Banners -->
+    <div class="bg-gradient-to-r from-blue-600 via-purple-600 to-yellow-500 text-white py-2 px-3 overflow-hidden shadow-lg font-bold text-xs flex items-center border-y border-white/25">
+        <span class="bg-brandDark text-yellow-400 px-2.5 py-0.5 rounded text-[9px] uppercase tracking-widest mr-3 shrink-0 shadow-md border border-yellow-500/30">
+            <i class="fa-solid fa-bullhorn text-yellow-400 mr-1"></i> <span data-en="OFFER & MLM" data-bn="অফার এবং এমএলএম">OFFER & MLM</span>
+        </span>
+        <div class="overflow-hidden whitespace-nowrap w-full">
+            <div id="scrollingBannerText" class="animate-marquee text-xs font-black tracking-wide text-yellow-200">
+                🚀 Refer & Earn MLM Commissions! Min Withdrawal ₹350 | Instant Deposit & Fast Withdrawal 24/7! 🚀
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="max-w-4xl mx-auto p-3 space-y-3.5">
+        
+        <!-- Live Fake Notification Box -->
+        <div id="fakeNotificationBox" class="bg-brandBlue/90 border border-yellow-500/40 p-2.5 rounded-2xl flex items-center justify-between shadow-lg text-xs backdrop-blur-sm">
+            <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-circle-check text-emerald-400 animate-pulse"></i>
+                <span id="fakeNotifText" class="text-slate-200 font-bold text-[11px]">User Rahul from Kolkata just deposited ₹2,000 successfully!</span>
+            </div>
+            <span class="text-[9px] text-yellow-400 bg-brandDark px-2 py-0.5 rounded border border-slate-700">LIVE</span>
+        </div>
+
+        <!-- Mode Switcher & Today's Profit Payout Rate Display -->
+        <div class="bg-brandBlue/85 p-3 rounded-2xl border border-blue-500/30 flex flex-col space-y-2 shadow-lg backdrop-blur-md">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <span class="text-xs text-slate-300 font-bold" data-en="Trading Mode:" data-bn="ট্রেডিং মোড:">Trading Mode:</span>
+                    <span id="modeBadge" class="bg-emerald-500/20 text-emerald-400 text-[10px] px-2.5 py-1 rounded-lg font-mono border border-emerald-500/40 font-bold">DEMO MODE</span>
+                </div>
+                <button onclick="toggleTradingMode(); speakText(currentLang==='bn'?(currentMode==='REAL'?'রিয়েল মোড চালু হয়েছে':'ডেমো মোড চালু হয়েছে'):(currentMode==='REAL'?'Real mode activated':'Demo mode activated'));" id="modeSwitchBtn" class="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold transition shadow-md border border-blue-400/30" data-en="Switch to Real" data-bn="রিয়ালে যান">Switch to Real</button>
+            </div>
+            <div class="bg-brandDark p-2 rounded-xl border border-slate-700 flex justify-between items-center text-xs">
+                <span class="text-slate-300" data-en="Today's Market Payout Rate:" data-bn="আজকের প্রফিট রেট:">Today's Market Payout Rate:</span>
+                <span id="todayPayoutDisplay" class="font-black text-yellow-400">₹100 Invest = ₹80 Profit (80%)</span>
+            </div>
+        </div>
+
+        <!-- Live Chart -->
+        <div class="bg-brandBlue/90 p-3.5 rounded-2xl border-2 border-purple-500/30 shadow-2xl relative backdrop-blur-md" id="chartCardWrapper">
+            <div class="flex justify-between items-center mb-2.5">
+                <div class="flex items-center space-x-2">
+                    <span class="w-2.5 h-2.5 bg-emerald-400 rounded-full animate-ping"></span>
+                    <h3 class="font-extrabold text-xs text-yellow-400" data-en="EUR/INR Real-Time Professional Feed" data-bn="EUR/INR রিয়েল-টাইম ফিড">EUR/INR Real-Time Professional Feed</h3>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <span id="currentLivePrice" class="text-xs font-mono font-bold text-emerald-400 bg-brandDark px-2 py-0.5 rounded border border-slate-700">₹83.5000</span>
+                    <button onclick="toggleFullScreenChart(); speakText(currentLang==='bn'?'ফুলস্ক্রিন চার্ট':'Fullscreen chart');" class="bg-brandDark text-yellow-400 p-1.5 rounded border border-slate-700 text-xs"><i class="fa-solid fa-expand"></i></button>
+                </div>
+            </div>
+            <div id="chartContainer" class="w-full h-[250px] rounded-xl overflow-hidden border border-slate-700 relative"></div>
+        </div>
+
+        <!-- Trade Control Panel -->
+        <div class="bg-brandBlue/90 p-4 rounded-2xl border border-blue-500/30 shadow-2xl space-y-3 backdrop-blur-md">
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-[11px] text-slate-300 mb-1 font-semibold" data-en="Investment Amount (₹)" data-bn="বিনিয়োগের পরিমাণ (₹)">Investment Amount (₹)</label>
+                    <input type="number" id="tradeAmount" value="100" min="1" class="w-full bg-brandDark border border-slate-700 rounded-xl p-2.5 text-white text-xs font-bold focus:outline-none focus:border-yellow-500">
+                </div>
+                <div>
+                    <label class="block text-[11px] text-slate-300 mb-1 font-semibold" data-en="Trade Duration" data-bn="ট্রেডের সময়সীমা">Trade Duration</label>
+                    <select id="tradeDuration" class="w-full bg-brandDark border border-slate-700 rounded-xl p-2.5 text-white text-xs font-bold focus:outline-none focus:border-yellow-500">
+                        <option value="15">15 Seconds</option>
+                        <option value="30">30 Seconds</option>
+                        <option value="60" selected>1 Minute</option>
+                        <option value="300">5 Minutes</option>
+                        <option value="1800">30 Minutes</option>
+                        <option value="3600">1 Hour</option>
+                        <option value="86400">1 Day</option>
+                        <option value="604800">1 Week</option>
+                        <option value="2592000">1 Month</option>
+                        <option value="31536000">1 Year</option>
+                        <option value="157680000">5 Years</option>
+                    </select>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3 pt-1">
+                <button onclick="executeTrade('BUY')" class="bg-gradient-to-r from-emerald-600 to-green-500 text-white font-black py-3 rounded-xl transition shadow-lg text-xs flex items-center justify-center space-x-1.5 border border-emerald-400/30">
+                    <i class="fa-solid fa-arrow-trend-up text-sm"></i>
+                    <span data-en="BUY (UP)" data-bn="বুক (উপরে)">BUY (UP)</span>
+                </button>
+                <button onclick="executeTrade('SELL')" class="bg-gradient-to-r from-rose-600 to-red-500 text-white font-black py-3 rounded-xl transition shadow-lg text-xs flex items-center justify-center space-x-1.5 border border-rose-400/30">
+                    <i class="fa-solid fa-arrow-trend-down text-sm"></i>
+                    <span data-en="SELL (DOWN)" data-bn="সেলের (নিচে)">SELL (DOWN)</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Trade History & Statement -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pb-6">
+            <div class="bg-brandBlue/90 p-3.5 rounded-2xl border border-slate-700 shadow-xl h-[180px] flex flex-col">
+                <h3 class="font-extrabold text-xs text-yellow-400 mb-2 border-b border-slate-700 pb-1.5"><i class="fa-solid fa-clock-rotate-left mr-1"></i> <span data-en="Active & Past Trades" data-bn="ট্রেড হিস্টরি">Active & Past Trades</span></h3>
+                <div id="tradeHistoryList" class="flex-1 overflow-y-auto space-y-2 pr-1 text-xs">
+                    <p class="text-slate-500 text-center text-xs mt-10" data-en="No trades placed yet." data-bn="কোনো ট্রেড করা হয়নি।">No trades placed yet.</p>
+                </div>
+            </div>
+            <div class="bg-brandBlue/90 p-3.5 rounded-2xl border border-slate-700 shadow-xl h-[180px] flex flex-col">
+                <h3 class="font-extrabold text-xs text-yellow-400 mb-2 border-b border-slate-700 pb-1.5"><i class="fa-solid fa-file-invoice-dollar mr-1"></i> <span data-en="Today's Statement" data-bn="আজকের স্টেটমেন্ট">Today's Statement</span></h3>
+                <div id="statementHistoryList" class="flex-1 overflow-y-auto space-y-1.5 pr-1 text-xs">
+                    <p class="text-slate-500 text-center text-xs mt-10" data-en="No transactions today." data-bn="আজ কোনো লেনদেন হয়নি।">No transactions today.</p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Bottom Navigation Bar (Fixed Footer Menu) -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-brandBlue/95 border-t border-yellow-500/40 p-2 px-4 z-30 flex justify-around items-center shadow-[0_-5px_20px_rgba(0,0,0,0.8)] backdrop-blur-lg">
+        <button onclick="window.scrollTo({top:0, behavior:'smooth'}); speakText(currentLang==='bn'?'ট্রেড সেকশন':'Trade Section');" class="flex flex-col items-center text-yellow-400 space-y-0.5">
+            <i class="fa-solid fa-chart-line text-base"></i>
+            <span class="text-[9px] font-bold" data-en="Trade" data-bn="ট্রেড">Trade</span>
+        </button>
+        <button onclick="openModal('depositModal'); speakText(currentLang==='bn'?'ডিপোজিট পেজ। কমপক্ষে ১০০ টাকা ডিপোজিট করতে হবে এবং ডিপোজিট করা টাকা দিয়ে ট্রেড খেলার পর উইথড্রল লক খুলবে।':'Deposit page. Minimum deposit 100 rupees.');" class="flex flex-col items-center text-emerald-400 space-y-0.5">
+            <i class="fa-solid fa-wallet text-base"></i>
+            <span class="text-[9px] font-bold" data-en="Deposit" data-bn="ডিপোজিট">Deposit</span>
+        </button>
+        <button onclick="openModal('withdrawModal'); speakText(currentLang==='bn'?'উইথড্র পেজ। কমপক্ষে ৩ টাকা উইথড্র করা যাবে।':'Withdraw page. Minimum withdrawal 350 rupees.');" class="flex flex-col items-center text-rose-400 space-y-0.5">
+            <i class="fa-solid fa-money-bill-transfer text-base"></i>
+            <span class="text-[9px] font-bold" data-en="Withdraw" data-bn="উইথড্র">Withdraw</span>
+        </button>
+        <button onclick="openModal('referralModal'); speakText(currentLang==='bn'?'রেফারেল এবং এমএলএম কমিশন পেজ।':'Referral and MLM commission page.');" class="flex flex-col items-center text-purple-400 space-y-0.5">
+            <i class="fa-solid fa-users text-base"></i>
+            <span class="text-[9px] font-bold" data-en="Refer" data-bn="রেফার">Refer</span>
+        </button>
+        <button onclick="toggleChatBox(); speakText(currentLang==='bn'?'লাইভ সাপোর্ট চ্যাট':'Live support chat');" class="flex flex-col items-center text-blue-400 space-y-0.5">
+            <i class="fa-solid fa-headset text-base"></i>
+            <span class="text-[9px] font-bold" data-en="Support" data-bn="সাপোর্ট">Support</span>
+        </button>
+    </nav>
+
+    <!-- Live Chat Modal -->
+    <div id="chatModal" class="fixed inset-0 bg-black/70 hidden justify-end items-end p-3 z-40 pb-20">
+        <div class="bg-brandBlue p-4 rounded-3xl border-2 border-yellow-500/50 w-full max-w-sm h-[380px] shadow-2xl flex flex-col relative">
+            <div class="flex justify-between items-center border-b border-slate-700 pb-2.5 mb-2">
+                <span class="text-xs font-extrabold text-yellow-400 flex items-center"><i class="fa-solid fa-headset mr-1.5 text-blue-400"></i> <span data-en="Live Admin Support" data-bn="লাইভ এডমিন সাপোর্ট">Live Admin Support</span></span>
+                <button onclick="toggleChatBox(); speakText(currentLang==='bn'?'বন্ধ করুন':'Close');" class="text-slate-400 hover:text-white bg-brandDark p-1.5 rounded-full"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="chatMessages" class="flex-1 overflow-y-auto space-y-2 pr-1 text-xs mb-3 bg-brandDark p-3 rounded-2xl border border-slate-800">
+                <div class="text-slate-400 text-center text-[11px]" data-en="Connecting to admin support..." data-bn="সাপোর্টের সাথে সংযোগ স্থাপন করা হচ্ছে...">Connecting to admin support...</div>
+            </div>
+            <div class="flex space-x-2">
+                <input type="text" id="chatInput" placeholder="Type your message..." class="flex-1 bg-brandDark border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-yellow-500">
+                <button onclick="sendChatMessage(); speakText(currentLang==='bn'?'মেসেজ পাঠানো হয়েছে':'Message sent');" class="bg-gradient-to-r from-yellow-500 to-amber-600 text-brandDark font-extrabold px-4 py-2 rounded-xl text-xs shadow"><i class="fa-solid fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Referral Modal -->
+    <div id="referralModal" class="fixed inset-0 bg-black/85 hidden justify-center items-center p-3 z-40 backdrop-blur-sm">
+        <div class="bg-brandBlue p-5 rounded-3xl border-2 border-purple-500/50 w-full max-w-sm shadow-2xl relative">
+            <button onclick="closeModal('referralModal'); speakText(currentLang==='bn'?'বন্ধ করুন':'Close');" class="absolute top-4 right-4 text-slate-400 bg-brandDark p-1.5 rounded-full"><i class="fa-solid fa-xmark"></i></button>
+            <h3 class="text-sm font-extrabold mb-1 text-purple-400 flex items-center"><i class="fa-solid fa-users mr-1.5"></i> <span data-en="Multi-Level MLM Referral" data-bn="এমএলএম রেফারেল কমিশন">Multi-Level MLM Referral</span></h3>
+            <p class="text-[11px] text-slate-300 mb-3" data-en="Earn commissions! 1st: 3% | 2nd: 1% | 3rd: 0.5%" data-bn="কমিশন আয় করুন! ১ম: ৩% | ২য়: ১% | ৩rd: ০.৫%">Earn commissions! 1st: 3% | 2nd: 1% | 3rd: 0.5%</p>
+            
+            <div class="bg-brandDark p-3 rounded-2xl text-center border border-slate-700 mb-3 flex flex-col items-center">
+                <span class="text-[10px] text-yellow-400 block mb-1.5 font-bold" data-en="Scan QR Code to Join" data-bn="জয়েন করতে স্ক্যান করুন">Scan QR Code to Join</span>
+                <div id="referralQRCodeBox" class="bg-white p-2 rounded-xl shadow-md inline-block"></div>
+            </div>
+
+            <div class="space-y-2 mb-3">
+                <label class="block text-[10px] text-slate-400 font-bold" data-en="Your Referral Code & Link:" data-bn="আপনার রেফারেল কোড এবং লিংক:">Your Referral Code & Link:</label>
+                <div class="flex space-x-1">
+                    <input type="text" id="referralLinkInput" readonly class="w-full bg-brandDark border border-slate-700 rounded-xl p-2 text-[10px] text-yellow-300 font-mono">
+                    <button onclick="copyReferralLink();" class="bg-yellow-500 text-brandDark px-3 py-1 rounded-xl text-xs font-extrabold"><i class="fa-solid fa-copy"></i></button>
+                </div>
+            </div>
+
+            <button onclick="shareOnWhatsApp(); speakText(currentLang==='bn'?'হোয়াটসঅ্যাপে শেয়ার করুন':'Share on WhatsApp');" class="w-full bg-emerald-600 text-white font-extrabold py-2.5 rounded-xl text-xs transition shadow flex items-center justify-center space-x-2">
+                <i class="fa-brands fa-whatsapp text-sm"></i> <span data-en="Share on WhatsApp" data-bn="হোয়াটসঅ্যাপে শেয়ার করুন">Share on WhatsApp</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Deposit Modal -->
+    <div id="depositModal" class="fixed inset-0 bg-black/85 hidden justify-center items-center p-3 z-40 backdrop-blur-sm">
+        <div class="bg-brandBlue p-5 rounded-3xl border-2 border-yellow-500/40 w-full max-w-sm shadow-2xl relative">
+            <button onclick="closeModal('depositModal'); speakText(currentLang==='bn'?'বন্ধ করুন':'Close');" class="absolute top-4 right-4 text-slate-400 bg-brandDark p-1.5 rounded-full"><i class="fa-solid fa-xmark"></i></button>
+            <h3 class="text-sm font-extrabold mb-1 text-yellow-400"><i class="fa-solid fa-wallet mr-1.5 text-blue-400"></i> <span data-en="Instant Deposit (Min ₹100)" data-bn="ইনস্ট্যান্ট ডিপোজিট (কমপক্ষে ১০০ টাকা)">Instant Deposit (Min ₹100)</span></h3>
+            <p class="text-[11px] text-slate-300 mb-3" data-en="Scan QR Code via GPay/PhonePe & enter UTR below. Note: Deposited balance is locked for trading until fully played." data-bn="কিউআর কোড স্ক্যান করে পেমেন্ট করুন এবং নিচে ইউটিআর লিখুন।">Scan QR Code via GPay/PhonePe & enter UTR below.</p>
+            
+            <div class="bg-brandDark p-3 rounded-2xl text-center border border-slate-700 mb-3.5 flex flex-col items-center">
+                <span class="text-[10px] text-yellow-400 block mb-1.5 font-mono font-bold" data-en="Scan QR Code to Pay Securely" data-bn="নিরাপদে পেমেন্ট করতে স্ক্যান করুন">Scan QR Code to Pay Securely</span>
+                <div id="upiQRCodeBox" class="bg-white p-2 rounded-xl shadow-md inline-block"></div>
+            </div>
+
+            <div class="space-y-3">
+                <input type="number" id="depositAmount" placeholder="Amount (Min ₹100)" min="100" class="w-full bg-brandDark border border-slate-700 rounded-xl p-2.5 text-white text-xs font-bold">
+                <input type="text" id="depositTrxId" placeholder="UPI TrxID / UTR Number" class="w-full bg-brandDark border border-slate-700 rounded-xl p-2.5 text-white text-xs">
+            </div>
+
+            <button onclick="submitDeposit(); speakText(currentLang==='bn'?'ডিপোজিট সাবমিট করা হয়েছে':'Deposit submitted');" class="w-full mt-4 bg-gradient-to-r from-yellow-500 to-amber-600 text-brandDark font-black py-3 rounded-xl text-xs transition shadow-lg" data-en="Submit Deposit Request" data-bn="ডিপোজিট সাবমিট করুন">Submit Deposit Request</button>
+        </div>
+    </div>
+
+    <!-- Withdraw Modal -->
+    <div id="withdrawModal" class="fixed inset-0 bg-black/85 hidden justify-center items-center p-3 z-40 backdrop-blur-sm">
+        <div class="bg-brandBlue p-5 rounded-3xl border-2 border-yellow-500/40 w-full max-w-sm shadow-2xl relative">
+            <button onclick="closeModal('withdrawModal'); speakText(currentLang==='bn'?'বন্ধ করুন':'Close');" class="absolute top-4 right-4 text-slate-400 bg-brandDark p-1.5 rounded-full"><i class="fa-solid fa-xmark"></i></button>
+            <h3 class="text-sm font-extrabold mb-1 text-yellow-400"><i class="fa-solid fa-money-bill-transfer mr-1.5 text-blue-400"></i> <span data-en="Withdraw Funds (Min ₹350)" data-bn="উইথড্র ফান্ড (কমপক্ষে ৩৫০ টাকা)">Withdraw Funds (Min ₹350)</span></h3>
+            <p id="withdrawLockNotice" class="text-[11px] text-amber-400 mb-3 font-semibold"></p>
+            
+            <div class="space-y-3">
+                <input type="number" id="withdrawAmount" placeholder="Amount (Min ₹350)" min="350" class="w-full bg-brandDark border border-slate-700 rounded-xl p-2.5 text-white text-xs font-bold">
+                <input type="text" id="withdrawUpi" placeholder="Your UPI ID" class="w-full bg-brandDark border border-slate-700 rounded-xl p-2.5 text-white text-xs">
+            </div>
+
+            <button onclick="submitWithdraw(); speakText(currentLang==='bn'?'উইথড্র রিকোয়েস্ট পাঠানো হয়েছে':'Withdrawal requested');" class="w-full mt-4 bg-gradient-to-r from-yellow-500 to-amber-600 text-brandDark font-black py-3 rounded-xl text-xs transition shadow-lg" data-en="Request Withdrawal" data-bn="উইথড্র রিকুয়েস্ট পাঠান">Request Withdrawal</button>
+        </div>
+    </div>
+
+    <!-- Admin Master Panel Modal -->
+    <div id="adminModal" class="fixed inset-0 bg-black/95 hidden flex-col p-3 z-50 overflow-y-auto">
+        <div class="max-w-4xl mx-auto w-full bg-brandBlue p-5 rounded-3xl border-2 border-yellow-500 shadow-2xl my-auto">
+            <div class="flex justify-between items-center border-b border-slate-700 pb-3 mb-4">
+                <span class="bg-gradient-to-r from-yellow-500 to-amber-600 text-brandDark px-3 py-1.5 rounded-xl font-black text-xs shadow"><i class="fa-solid fa-shield-halved mr-1"></i> ADMIN MASTER PANEL</span>
+                <button onclick="closeModal('adminModal')" class="bg-slate-800 px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-700"><i class="fa-solid fa-xmark"></i> Close</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
+                <div class="bg-brandDark p-3.5 rounded-2xl border border-slate-700">
+                    <h4 class="text-xs font-bold text-yellow-400 mb-2">Set Daily Payout Rate</h4>
+                    <div class="flex space-x-2">
+                        <input type="number" id="adminPayoutInput" placeholder="Payout % (e.g. 80, 30, 50)" class="flex-1 bg-brandBlue border border-slate-700 rounded-xl p-2 text-xs text-white">
+                        <button onclick="saveAdminPayout()" class="bg-yellow-500 text-brandDark font-extrabold px-3 py-1 rounded-xl text-xs">Set</button>
+                    </div>
+                </div>
+
+                <div class="bg-brandDark p-3.5 rounded-2xl border border-slate-700">
+                    <h4 class="text-xs font-bold text-yellow-400 mb-2">Announcement Banner</h4>
+                    <div class="flex space-x-2">
+                        <input type="text" id="adminOfferInput" placeholder="New offer text..." class="flex-1 bg-brandBlue border border-slate-700 rounded-xl p-2 text-xs text-white">
+                        <button onclick="saveAdminOffer()" class="bg-yellow-500 text-brandDark font-extrabold px-3 py-1 rounded-xl text-xs">Set</button>
+                    </div>
+                </div>
+
+                <div class="bg-brandDark p-3.5 rounded-2xl border border-slate-700">
+                    <h4 class="text-xs font-bold text-yellow-400 mb-2">Logo Upload & Permanent UPI</h4>
+                    <div class="space-y-2">
+                        <input type="file" id="adminLogoFileInput" accept="image/*" class="w-full bg-brandBlue border border-slate-700 rounded-xl p-1.5 text-xs text-slate-300">
+                        <input type="text" id="adminUpiInput" placeholder="Permanent UPI ID" class="w-full bg-brandBlue border border-slate-700 rounded-xl p-2 text-xs text-white">
+                        <button onclick="saveAdminSettings()" class="w-full bg-yellow-500 text-brandDark font-extrabold py-1.5 rounded-xl text-xs">Save Settings</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIP Guaranteed Win Controller -->
+            <div class="bg-brandDark p-4 rounded-2xl border border-purple-500/40 mb-4 shadow-lg">
+                <h4 class="text-xs font-extrabold text-purple-400 mb-2"><i class="fa-solid fa-crown mr-1"></i> VIP Guaranteed Win Phone Number Control (Always Win)</h4>
+                <div class="flex space-x-2">
+                    <input type="text" id="adminVipPhoneInput" placeholder="Customer Phone Number" class="flex-1 bg-brandBlue border border-slate-700 rounded-xl p-2.5 text-xs text-white font-bold">
+                    <button onclick="saveVipWinPhone()" class="bg-purple-600 text-white font-extrabold px-4 py-2 rounded-xl text-xs shadow">Enable VIP Win</button>
+                </div>
+            </div>
+
+            <!-- Customer Management -->
+            <div class="space-y-4">
+                <h4 class="text-xs font-extrabold text-yellow-400"><i class="fa-solid fa-users mr-1"></i> Customer Management & Real-time Live Chat Reply</h4>
+                <div class="bg-brandDark rounded-2xl border border-slate-700 overflow-x-auto max-h-60">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-800 text-slate-300 border-b border-slate-700 sticky top-0">
+                            <tr>
+                                <th class="p-3">User Details</th>
+                                <th class="p-3">Real Balance</th>
+                                <th class="p-3">Win/Loss</th>
+                                <th class="p-3">Chat / Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminUserList" class="divide-y divide-slate-800">
+                            <tr><td colspan="4" class="p-4 text-center text-slate-500">No users found.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div class="bg-brandDark p-3.5 rounded-2xl border border-slate-700">
+                        <h5 class="text-xs font-bold text-yellow-400 mb-2">Pending Deposits</h5>
+                        <div id="adminDepositList" class="space-y-2 text-xs max-h-36 overflow-y-auto">
+                            <p class="text-slate-500 text-center">No pending deposits.</p>
+                        </div>
+                    </div>
+                    <div class="bg-brandDark p-3.5 rounded-2xl border border-slate-700">
+                        <h5 class="text-xs font-bold text-yellow-400 mb-2">Pending Withdrawals</h5>
+                        <div id="adminWithdrawList" class="space-y-2 text-xs max-h-36 overflow-y-auto">
+                            <p class="text-slate-500 text-center">No pending withdrawals.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Chat Reply Modal -->
+    <div id="adminChatReplyModal" class="fixed inset-0 bg-black/85 hidden justify-center items-center p-3 z-50 backdrop-blur-md">
+        <div class="bg-brandBlue p-5 rounded-3xl border-2 border-yellow-500 w-full max-w-sm shadow-2xl relative flex flex-col h-[400px]">
+            <div class="flex justify-between items-center border-b border-slate-700 pb-2 mb-2">
+                <h4 id="adminChatUserTitle" class="text-xs font-bold text-yellow-400">Chat with User</h4>
+                <button onclick="closeModal('adminChatReplyModal')" class="text-slate-400 bg-brandDark p-1.5 rounded-full"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="adminChatMessagesList" class="flex-1 overflow-y-auto space-y-2 bg-brandDark p-3 rounded-2xl border border-slate-800 text-xs mb-3"></div>
+            <div class="flex space-x-2">
+                <input type="text" id="adminReplyInput" placeholder="Reply to customer..." class="flex-1 bg-brandDark border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                <button onclick="sendAdminReply()" class="bg-yellow-500 text-brandDark font-extrabold px-4 py-2 rounded-xl text-xs">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase Logic & App Script -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, set, get, onValue, push, update, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDb6B5ApA4W-wwk9tuoyl2rBkxpUideN2s",
+            authDomain: "business-mart-ce95b.firebaseapp.com",
+            databaseURL: "https://business-mart-ce95b-default-rtdb.firebaseio.com",
+            projectId: "business-mart-ce95b",
+            storageBucket: "business-mart-ce95b.firebasestorage.app",
+            messagingSenderId: "170861890839",
+            appId: "1:170861890839:web:a4b5f76880e451f4533b52",
+            measurementId: "G-MPWRDJSKY0"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        let currentMode = 'DEMO';
+        let demoBalance = 1000.00;
+        let realBalance = 0.00;
+        let totalDeposited = 0.00;
+        let totalWagered = 0.00;
+        let currentUserPhone = localStorage.getItem('pm_user_phone') || '';
+        let currentReferralCode = localStorage.getItem('pm_referral_code') || '';
+        let currentUpiId = 'profitmarket@oksbi';
+        let currentPayoutRate = 80;
+        let currentLang = localStorage.getItem('pm_lang') || 'en';
+        let activeChatTargetPhone = '';
+
+        window.formatINR = (amount) => {
+            return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(amount);
+        };
+
+        window.speakText = function(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                let utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = currentLang === 'bn' ? 'bn-IN' : 'en-US';
+                utterance.rate = 1.0;
+                utterance.pitch = 1.0;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        window.toggleLanguage = function() {
+            currentLang = currentLang === 'en' ? 'bn' : 'en';
+            localStorage.setItem('pm_lang', currentLang);
+            applyLanguageTranslations();
+            speakText(currentLang === 'bn' ? 'বাংলা ভাষা সিলেক্ট করা হয়েছে' : 'English language selected');
+        }
+
+        function applyLanguageTranslations() {
+            document.querySelectorAll('[data-en]').forEach(el => {
+                const text = el.getAttribute(`data-${currentLang}`);
+                if(text) el.innerText = text;
+            });
+            document.getElementById('langSwitchBtn').innerText = currentLang === 'en' ? 'BN' : 'EN';
+        }
+
+        function showCenterPopup(isWin, profitOrLossAmount) {
+            const popup = document.getElementById('centerResultPopup');
+            const iconBox = document.getElementById('popupIconBox');
+            const title = document.getElementById('popupTitle');
+            const desc = document.getElementById('popupDesc');
+
+            if(isWin) {
+                popup.className = "hidden w-11/12 max-w-sm p-6 rounded-3xl shadow-[0_0_50px_rgba(0,0,0,0.9)] center-celebration-popup border-4 bg-emerald-950/95 border-emerald-400 text-emerald-200 backdrop-blur-xl";
+                iconBox.className = "w-16 h-16 rounded-full bg-emerald-500 text-white flex items-center justify-center text-3xl shadow-lg animate-bounce";
+                iconBox.innerHTML = '<i class="fa-solid fa-trophy"></i>';
+                title.innerText = currentLang === 'bn' ? "🎉 অভিনন্দন! আপনি জিতেছেন!" : "🎉 CONGRATULATIONS! YOU WON!";
+                desc.innerText = (currentLang === 'bn' ? "প্রফিট: " : "Profit Gained: ") + window.formatINR(profitOrLossAmount);
+                speakText(currentLang === 'bn' ? `অভিনন্দন! আপনি ${profitOrLossAmount} টাকা জিতেছেন।` : `Congratulations! You won ${profitOrLossAmount} rupees.`);
+            } else {
+                popup.className = "hidden w-11/12 max-w-sm p-6 rounded-3xl shadow-[0_0_50px_rgba(0,0,0,0.9)] center-celebration-popup border-4 bg-rose-950/95 border-rose-500 text-rose-200 backdrop-blur-xl";
+                iconBox.className = "w-16 h-16 rounded-full bg-rose-500 text-white flex items-center justify-center text-3xl shadow-lg";
+                iconBox.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i>';
+                title.innerText = currentLang === 'bn' ? "❌ ট্রেড হেরে গেছেন!" : "❌ TRADE LOST!";
+                desc.innerText = (currentLang === 'bn' ? "কর্তন করা হয়েছে: " : "Amount Deducted: ") + window.formatINR(profitOrLossAmount);
+                speakText(currentLang === 'bn' ? `দুঃখিত! আপনি ${profitOrLossAmount} টাকা হেরে গেছেন।` : `Sorry! You lost ${profitOrLossAmount} rupees.`);
+            }
+            popup.classList.remove('hidden');
+        }
+
+        window.closeCenterPopup = function() {
+            document.getElementById('centerResultPopup').classList.add('hidden');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            applyLanguageTranslations();
+            
+            get(ref(db, 'adminSettings')).then((snap) => {
+                if(snap.exists()) {
+                    let settings = snap.val();
+                    if(settings.logoBase64) {
+                        updateLogoEverywhere(settings.logoBase64);
+                    }
+                    if(settings.offerText) document.getElementById('scrollingBannerText').innerText = settings.offerText;
+                    if(settings.upiId) {
+                        currentUpiId = settings.upiId;
+                    }
+                    if(settings.payoutRate !== undefined) {
+                        currentPayoutRate = Number(settings.payoutRate);
+                        document.getElementById('todayPayoutDisplay').innerText = `₹100 Invest = ₹${currentPayoutRate} Profit (${currentPayoutRate}%)`;
+                    }
+                }
+                generateDynamicQRCode(currentUpiId);
+                
+                setTimeout(() => {
+                    const splash = document.getElementById('splashScreen');
+                    splash.style.opacity = '0';
+                    setTimeout(() => splash.remove(), 500);
+                }, 2000);
+            });
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const refParam = urlParams.get('ref');
+            if(refParam && !currentUserPhone) {
+                document.getElementById('authReferral').value = refParam;
+            }
+
+            if(!currentUserPhone) {
+                openModal('authModal');
+                speakText(currentLang === 'bn' ? 'স্বাগতম প্রফিট মার্কেট প্রোতে। দয়া করে আপনার অ্যাকাউন্ট তৈরি করুন।' : 'Welcome to Profit Market Pro. Please login.');
+            } else {
+                loadUserData();
+                setupReferralBox();
+            }
+
+            startFakeNotifications();
+        });
+
+        function updateLogoEverywhere(base64Img) {
+            document.getElementById('companyLogo').innerHTML = `<img src="${base64Img}" class="w-full h-full object-cover">`;
+            document.getElementById('authLogoDisplay').innerHTML = `<img src="${base64Img}" class="w-full h-full object-cover rounded-2xl">`;
+            document.getElementById('splashLogo').innerHTML = `<img src="${base64Img}" class="w-full h-full object-cover rounded-3xl">`;
+            
+            const manifestData = {
+                name: "Profit Market Pro",
+                short_name: "ProfitMarket",
+                start_url: "./",
+                display: "standalone",
+                background_color: "#050B14",
+                theme_color: "#FACC15",
+                icons: [{ src: base64Img, sizes: "512x512", type: "image/png" }]
+            };
+            const base64Manifest = btoa(JSON.stringify(manifestData));
+            document.getElementById('pwaManifestLink').setAttribute('href', `data:application/manifest+json;base64,${base64Manifest}`);
+        }
+
+        function startFakeNotifications() {
+            const names = ['Rahul', 'Amit', 'Priya', 'Subrata', 'Ananya', 'Biplab', 'Sneha'];
+            const cities = ['Kolkata', 'Siliguri', 'Durgapur', 'Asansol', 'Howrah', 'Malda'];
+            const actions = ['withdrew ₹5,000 successfully', 'deposited ₹1,000 via UPI', 'won ₹1,800 in EUR/INR trade', 'deposited ₹10,000 via UPI'];
+            
+            setInterval(() => {
+                let randomName = names[Math.floor(Math.random() * names.length)];
+                let randomCity = cities[Math.floor(Math.random() * cities.length)];
+                let randomAction = actions[Math.floor(Math.random() * actions.length)];
+                document.getElementById('fakeNotifText').innerText = `User ${randomName} from ${randomCity} just ${randomAction}!`;
+            }, 4500);
+        }
+
+        function generateDynamicQRCode(upiId) {
+            const qrBox = document.getElementById('upiQRCodeBox');
+            qrBox.innerHTML = '';
+            new QRCode(qrBox, {
+                text: `upi://pay?pa=${upiId}&pn=ProfitMarket&cu=INR`,
+                width: 130, height: 130, colorDark: "#000000", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.H
+            });
+        }
+
+        function setupReferralBox() {
+            const refLink = `${window.location.origin}${window.location.pathname}?ref=${currentReferralCode}`;
+            document.getElementById('referralLinkInput').value = refLink;
+            const refQrBox = document.getElementById('referralQRCodeBox');
+            refQrBox.innerHTML = '';
+            new QRCode(refQrBox, {
+                text: refLink,
+                width: 130, height: 130, colorDark: "#000000", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.H
+            });
+        }
+
+        window.copyReferralLink = function() {
+            navigator.clipboard.writeText(document.getElementById('referralLinkInput').value);
+            alert(currentLang === 'bn' ? 'রেফারেল লিংক কপি করা হয়েছে!' : 'Referral link copied!');
+            speakText(currentLang === 'bn' ? 'রেফারেল লিংক কপি করা হয়েছে' : 'Referral link copied');
+        }
+
+        window.shareOnWhatsApp = function() {
+            const refLink = document.getElementById('referralLinkInput').value;
+            const msg = encodeURIComponent(`Join Profit Market Pro using my code ${currentReferralCode} & earn commissions! Link: ${refLink}`);
+            window.open(`https://api.whatsapp.com/send?text=${msg}`, '_blank');
+        }
+
+        window.handleAuth = function() {
+            const name = document.getElementById('authName').value;
+            const phone = document.getElementById('authPhone').value;
+            const email = document.getElementById('authEmail').value;
+            const referrerCode = document.getElementById('authReferral').value.trim();
+
+            if(!name || !phone || !email) { alert('Please fill in all details!'); return; }
+
+            currentUserPhone = phone.replace(/[^0-9]/g, '');
+            currentReferralCode = 'PM' + Math.floor(100000 + Math.random() * 900000);
+            localStorage.setItem('pm_user_phone', currentUserPhone);
+            localStorage.setItem('pm_user_name', name);
+            localStorage.setItem('pm_referral_code', currentReferralCode);
+
+            const userRef = ref(db, 'users/' + currentUserPhone);
+            get(userRef).then((snap) => {
+                if(!snap.exists()) {
+                    set(userRef, { 
+                        name, phone: currentUserPhone, email, referralCode: currentReferralCode,
+                        realBalance: 0, demoBalance: 1000, totalDeposited: 0, totalWagered: 0,
+                        referrer: referrerCode || '', manualWinStatus: 'AUTO', joined: Date.now() 
+                    });
+                } else {
+                    let d = snap.val();
+                    if(d.referralCode) {
+                        currentReferralCode = d.referralCode;
+                        localStorage.setItem('pm_referral_code', currentReferralCode);
+                    }
+                }
+                closeModal('authModal');
+                loadUserData();
+                setupReferralBox();
+                speakText(currentLang === 'bn' ? 'অ্যাকাউন্ট তৈরি সফল হয়েছে। ট্রেডিং শুরু করুন।' : 'Account created successfully. Start trading.');
+            });
+        }
+
+        function loadUserData() {
+            const userRef = ref(db, 'users/' + currentUserPhone);
+            onValue(userRef, (snap) => {
+                if(snap.exists()) {
+                    let data = snap.val();
+                    realBalance = data.realBalance || 0;
+                    demoBalance = data.demoBalance !== undefined ? data.demoBalance : 1000;
+                    totalDeposited = data.totalDeposited || 0;
+                    totalWagered = data.totalWagered || 0;
+                    updateBalanceDisplay();
+                    updateWithdrawLockStatus();
+                }
+            });
+
+            onValue(ref(db, 'adminSettings'), (snap) => {
+                if(snap.exists()) {
+                    let settings = snap.val();
+                    if(settings.payoutRate !== undefined) {
+                        currentPayoutRate = Number(settings.payoutRate);
+                        document.getElementById('todayPayoutDisplay').innerText = `₹100 Invest = ₹${currentPayoutRate} Profit (${currentPayoutRate}%)`;
+                    }
+                    if(settings.offerText) document.getElementById('scrollingBannerText').innerText = settings.offerText;
+                    if(settings.upiId) {
+                        currentUpiId = settings.upiId;
+                        generateDynamicQRCode(currentUpiId);
+                    }
+                    if(settings.logoBase64) {
+                        updateLogoEverywhere(settings.logoBase64);
+                    }
+                }
+            });
+
+            onValue(ref(db, 'deposits'), () => updateStatementHistory());
+            onValue(ref(db, 'withdraws'), () => updateStatementHistory());
+
+            onValue(ref(db, 'chats/' + currentUserPhone), (snapshot) => {
+                const chatBox = document.getElementById('chatMessages');
+                chatBox.innerHTML = '';
+                if(!snapshot.exists()) {
+                    chatBox.innerHTML = '<div class="text-slate-400 text-center text-xs">Send a message to admin.</div>';
+                    return;
+                }
+                snapshot.forEach((child) => {
+                    let msg = child.val();
+                    let div = document.createElement('div');
+                    div.className = msg.sender === 'ADMIN' ? 'text-left text-yellow-400 font-bold' : 'text-right text-slate-200';
+                    div.innerHTML = `<span class="bg-brandDark px-2.5 py-1 rounded-xl inline-block border border-slate-800 text-xs shadow">${msg.message}</span>`;
+                    chatBox.appendChild(div);
+                });
+                chatBox.scrollTop = chatBox.scrollHeight;
+            });
+        }
+
+        function updateWithdrawLockStatus() {
+            const notice = document.getElementById('withdrawLockNotice');
+            if(totalWagered < totalDeposited) {
+                let pendingWager = totalDeposited - totalWagered;
+                notice.innerHTML = `🔒 Withdrawal Locked! Place trades worth ${window.formatINR(pendingWager)} more to unlock withdrawal. Min withdrawal ₹350.`;
+            } else {
+                notice.innerHTML = `✅ Withdrawal Unlocked! Minimum withdrawal limit is ₹350.`;
+            }
+        }
+
+        function updateStatementHistory() {
+            const stmtList = document.getElementById('statementHistoryList');
+            stmtList.innerHTML = '';
+            
+            get(ref(db, 'deposits')).then((dSnap) => {
+                get(ref(db, 'withdraws')).then((wSnap) => {
+                    let items = [];
+                    if(dSnap.exists()) {
+                        dSnap.forEach((child) => {
+                            let d = child.val();
+                            if(d.phone === currentUserPhone) items.push({ type: 'DEPOSIT', amount: d.amount, time: d.time, status: d.status });
+                        });
+                    }
+                    if(wSnap.exists()) {
+                        wSnap.forEach((child) => {
+                            let w = child.val();
+                            if(w.phone === currentUserPhone) items.push({ type: 'WITHDRAW', amount: w.amount, time: w.time, status: w.status });
+                        });
+                    }
+
+                    if(items.length === 0) {
+                        stmtList.innerHTML = '<p class="text-slate-500 text-center text-xs mt-10">No transactions today.</p>';
+                        return;
+                    }
+
+                    items.sort((a,b) => b.time - a.time);
+                    items.forEach((item) => {
+                        let div = document.createElement('div');
+                        div.className = "bg-brandDark p-2 rounded-xl border border-slate-800 flex justify-between items-center text-xs";
+                        let isDep = item.type === 'DEPOSIT';
+                        div.innerHTML = `
+                            <div>
+                                <span class="${isDep ? 'text-emerald-400' : 'text-rose-400'} font-extrabold">${item.type}</span>
+                                <span class="block text-[9px] text-slate-400">${new Date(item.time).toLocaleTimeString()}</span>
+                            </div>
+                            <div class="text-right">
+                                <span class="font-bold text-yellow-400">${window.formatINR(item.amount)}</span>
+                                <span class="block text-[9px] text-blue-400">${item.status}</span>
+                            </div>
+                        `;
+                        stmtList.appendChild(div);
+                    });
+                });
+            });
+        }
+
+        window.updateBalanceDisplay = function() {
+            if(currentMode === 'DEMO') {
+                document.getElementById('userBalance').innerText = window.formatINR(demoBalance);
+                document.getElementById('walletLabel').innerText = currentLang === 'bn' ? 'ডেমো ব্যালেন্স:' : 'Demo Balance:';
+            } else {
+                document.getElementById('userBalance').innerText = window.formatINR(realBalance);
+                document.getElementById('walletLabel').innerText = currentLang === 'bn' ? 'রিয়েল ব্যালেন্স:' : 'Real Balance:';
+            }
+        }
+
+        window.toggleTradingMode = function() {
+            if(currentMode === 'DEMO') {
+                currentMode = 'REAL';
+                document.getElementById('modeBadge').innerText = 'REAL MODE';
+                document.getElementById('modeBadge').className = 'bg-yellow-500/20 text-yellow-400 text-[10px] px-2.5 py-1 rounded-lg font-mono border border-yellow-500/40 font-bold';
+                document.getElementById('modeSwitchBtn').innerText = currentLang === 'bn' ? 'ডেমোতে যান' : 'Switch to Demo';
+            } else {
+                currentMode = 'DEMO';
+                document.getElementById('modeBadge').innerText = 'DEMO MODE';
+                document.getElementById('modeBadge').className = 'bg-emerald-500/20 text-emerald-400 text-[10px] px-2.5 py-1 rounded-lg font-mono border border-emerald-500/40 font-bold';
+                document.getElementById('modeSwitchBtn').innerText = currentLang === 'bn' ? 'রিয়ালে যান' : 'Switch to Real';
+            }
+            updateBalanceDisplay();
+        }
+
+        window.toggleFullScreenChart = function() {
+            const card = document.getElementById('chartCardWrapper');
+            card.classList.toggle('fixed');
+            card.classList.toggle('inset-0');
+            card.classList.toggle('z-50');
+            card.classList.toggle('m-0');
+            card.classList.toggle('rounded-none');
+            const container = document.getElementById('chartContainer');
+            container.classList.toggle('h-[250px]');
+            container.classList.toggle('h-[75vh]');
+        }
+
+        const chartContainer = document.getElementById('chartContainer');
+        const chart = LightweightCharts.createChart(chartContainer, {
+            layout: { background: { type: 'solid', color: '#0F172A' }, textColor: '#94a3b8' },
+            grid: { vertLines: { color: '#1E293B' }, horzLines: { color: '#1E293B' } },
+            timeScale: { timeVisible: true, secondsVisible: true },
+        });
+        const lineSeries = chart.addLineSeries({ color: '#FACC15', lineWidth: 3 });
+        
+        let initialData = [];
+        let currentTime = Math.floor(Date.now() / 1000) - 300;
+        let lastPrice = 83.5000;
+        for (let i = 0; i < 50; i++) {
+            lastPrice += (Math.random() - 0.48) * 0.05;
+            initialData.push({ time: currentTime, value: Number(lastPrice.toFixed(4)) });
+            currentTime += 5;
+        }
+        lineSeries.setData(initialData);
+
+        setInterval(() => {
+            lastPrice += (Math.random() - 0.48) * 0.05;
+            const now = Math.floor(Date.now() / 1000);
+            lineSeries.update({ time: now, value: Number(lastPrice.toFixed(4)) });
+            document.getElementById('currentLivePrice').innerText = `₹${lastPrice.toFixed(4)}`;
+        }, 1000);
+
+        // Accurate Time-Based Result Logic with Live Countdown
+        window.executeTrade = function(type) {
+            const amount = parseFloat(document.getElementById('tradeAmount').value);
+            const durationSeconds = parseInt(document.getElementById('tradeDuration').value);
+
+            if(isNaN(amount) || amount <= 0) { alert('Enter valid amount!'); return; }
+
+            let activeBal = currentMode === 'DEMO' ? demoBalance : realBalance;
+            if(amount > activeBal) { alert('Insufficient balance!'); return; }
+
+            if(currentMode === 'DEMO') {
+                demoBalance -= amount;
+                set(ref(db, 'users/' + currentUserPhone + '/demoBalance'), demoBalance);
+            } else {
+                realBalance -= amount;
+                totalWagered += amount;
+                update(ref(db, 'users/' + currentUserPhone), { realBalance, totalWagered });
+            }
+            updateBalanceDisplay();
+            updateWithdrawLockStatus();
+
+            speakText(currentLang === 'bn' ? `আপনি ${amount} টাকার ${type === 'BUY' ? 'উপরে' : 'নিচে'} ট্রেড শুরু করেছেন` : `You started ${type} trade of ${amount} rupees`);
+
+            const historyList = document.getElementById('tradeHistoryList');
+            if(historyList.innerHTML.includes('No trades placed')) historyList.innerHTML = '';
+
+            const entryPrice = lastPrice;
+            const tradeItem = document.createElement('div');
+            tradeItem.className = "bg-brandDark p-2.5 rounded-xl border border-slate-700 flex justify-between items-center text-xs shadow";
+            tradeItem.innerHTML = `
+                <div>
+                    <span class="font-extrabold text-yellow-400">${type} (${window.formatINR(amount)}) [${currentMode}]</span>
+                    <span class="block text-[10px] text-blue-400 font-mono">Entry: ${entryPrice.toFixed(4)}</span>
+                </div>
+                <div class="text-right"><span class="text-amber-400 font-bold status animate-pulse">Time: <span class="countdown-timer"></span></span></div>
+            `;
+            historyList.prepend(tradeItem);
+
+            const timerSpan = tradeItem.querySelector('.countdown-timer');
+            let timeLeft = durationSeconds;
+
+            const timerInterval = setInterval(() => {
+                if(timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    processTradeResult(type, amount, tradeItem);
+                    return;
+                }
+
+                let hrs = Math.floor(timeLeft / 3600);
+                let mins = Math.floor((timeLeft % 3600) / 60);
+                let secs = timeLeft % 60;
+
+                let timeFormatted = '';
+                if(hrs > 0) timeFormatted += hrs + 'h ';
+                if(mins > 0 || hrs > 0) timeFormatted += mins + 'm ';
+                timeFormatted += secs + 's';
+
+                timerSpan.innerText = timeFormatted;
+                timeLeft--;
+            }, 1000);
+        }
+
+        function processTradeResult(type, amount, tradeItem) {
+            get(ref(db, 'users/' + currentUserPhone + '/manualWinStatus')).then((userSnap) => {
+                get(ref(db, 'adminSettings/vipWinPhone')).then((vipSnap) => {
+                    let manualStatus = userSnap.exists() ? userSnap.val() : 'AUTO';
+                    let vipPhone = vipSnap.exists() ? vipSnap.val() : '';
+                    let isWin = false;
+
+                    if(manualStatus === 'FORCE_WIN' || vipPhone === currentUserPhone) {
+                        isWin = true;
+                    } else if(manualStatus === 'FORCE_LOSS') {
+                        isWin = false;
+                    } else {
+                        isWin = Math.random() >= 0.45;
+                    }
+
+                    const profitStatus = tradeItem.querySelector('.status');
+                    if(isWin) {
+                        const profitVal = (amount * currentPayoutRate) / 100;
+                        const winReturn = amount + profitVal;
+                        if(currentMode === 'DEMO') {
+                            demoBalance += winReturn;
+                            set(ref(db, 'users/' + currentUserPhone + '/demoBalance'), demoBalance);
+                        } else {
+                            realBalance += winReturn;
+                            set(ref(db, 'users/' + currentUserPhone + '/realBalance'), realBalance);
+                        }
+                        profitStatus.className = "text-emerald-400 font-black";
+                        profitStatus.innerText = `+${window.formatINR(profitVal)} (WIN)`;
+                        showCenterPopup(true, profitVal);
+                    } else {
+                        profitStatus.className = "text-rose-500 font-black";
+                        profitStatus.innerText = `-${window.formatINR(amount)} (LOSS)`;
+                        showCenterPopup(false, amount);
+                    }
+                    updateBalanceDisplay();
+                });
+            });
+        }
+
+        async function distributeMLMCommission(userPhone, depositAmount) {
+            const percentages = [0.03, 0.01, 0.005];
+            const uSnap = await get(ref(db, 'users/' + userPhone));
+            if(!uSnap.exists()) return;
+            let uData = uSnap.val();
+            let parentCode = uData.referrer;
+            if(!parentCode) return;
+
+            const allUsersSnap = await get(ref(db, 'users'));
+            if(!allUsersSnap.exists()) return;
+
+            let parentPhone = '';
+            allUsersSnap.forEach((child) => {
+                let usr = child.val();
+                if(usr.referralCode === parentCode) {
+                    parentPhone = child.key;
+                }
+            });
+
+            if(!parentPhone) return;
+
+            for(let level = 0; level < percentages.length; level++) {
+                if(!parentPhone) break;
+                const parentSnap = await get(ref(db, 'users/' + parentPhone));
+                if(!parentSnap.exists()) break;
+                let parentData = parentSnap.val();
+
+                let commission = depositAmount * percentages[level];
+                let newParentBal = (parentData.realBalance || 0) + commission;
+                await update(ref(db, 'users/' + parentPhone), { realBalance: newParentBal });
+                
+                push(ref(db, 'chats/' + parentPhone), { 
+                    sender: 'ADMIN', 
+                    message: `🎉 MLM Referral Commission: +${window.formatINR(commission)} (Level ${level + 1})!`, 
+                    time: Date.now() 
+                });
+                parentPhone = '';
+            }
+        }
+
+        window.submitDeposit = function() {
+            const amt = parseFloat(document.getElementById('depositAmount').value);
+            const trx = document.getElementById('depositTrxId').value;
+            if(!amt || !trx) { alert('Fill all details!'); return; }
+            if(amt < 100) { alert('Minimum deposit is ₹100!'); return; }
+
+            push(ref(db, 'deposits'), { phone: currentUserPhone, amount: amt, trxId: trx, status: 'PENDING', time: Date.now() });
+            alert('Deposit request submitted successfully.');
+            closeModal('depositModal');
+        }
+
+        window.submitWithdraw = function() {
+            const amt = parseFloat(document.getElementById('withdrawAmount').value);
+            const upi = document.getElementById('withdrawUpi').value;
+            if(!amt || !upi) { alert('Fill all details!'); return; }
+            if(amt < 350) { alert('Minimum withdrawal amount is ₹350!'); return; }
+            if(totalWagered < totalDeposited) { alert('Withdrawal locked! You must play with your deposited amount before withdrawing.'); return; }
+            if(amt > realBalance) { alert('Insufficient real balance!'); return; }
+
+            realBalance -= amt;
+            set(ref(db, 'users/' + currentUserPhone + '/realBalance'), realBalance);
+            updateBalanceDisplay();
+
+            push(ref(db, 'withdraws'), { phone: currentUserPhone, amount: amt, upiId: upi, status: 'PENDING', time: Date.now() });
+            alert('Withdrawal request sent successfully.');
+            closeModal('withdrawModal');
+        }
+
+        window.toggleChatBox = function() {
+            document.getElementById('chatModal').classList.toggle('hidden');
+            document.getElementById('chatModal').classList.toggle('flex');
+        }
+
+        window.sendChatMessage = function() {
+            const msg = document.getElementById('chatInput').value;
+            if(!msg) return;
+            push(ref(db, 'chats/' + currentUserPhone), { sender: currentUserPhone, message: msg, time: Date.now() });
+            document.getElementById('chatInput').value = '';
+        }
+
+        let logoClickCount = 0;
+        window.handleLogoClick = function() {
+            logoClickCount++;
+            if(logoClickCount >= 5) {
+                logoClickCount = 0;
+                const pass = prompt('Enter Admin Master Password:');
+                if(pass === '78764825500') {
+                    openModal('adminModal');
+                    loadAdminData();
+                } else if(pass !== null) { alert('Incorrect password!'); }
+            }
+        }
+
+        function loadAdminData() {
+            onValue(ref(db, 'users'), (snapshot) => {
+                const tbody = document.getElementById('adminUserList');
+                tbody.innerHTML = '';
+                if(!snapshot.exists()) { tbody.innerHTML = '<tr><td colspan="4" class="p-3 text-center text-xs">No users</td></tr>'; return; }
+                
+                snapshot.forEach((child) => {
+                    let u = child.val();
+                    let phone = child.key;
+                    let tr = document.createElement('tr');
+                    tr.className = "border-b border-slate-800";
+                    tr.innerHTML = `
+                        <td class="p-3"><b>${u.name || 'User'}</b> <br><span class="text-[10px] text-blue-400 font-mono">${phone}</span></td>
+                        <td class="p-3 text-yellow-400 font-extrabold">${window.formatINR(u.realBalance || 0)}</td>
+                        <td class="p-3 space-x-1">
+                            <button onclick="adminSetManualWin('${phone}', 'FORCE_WIN')" class="bg-emerald-700 px-2 py-1 rounded text-[9px] font-bold">Win</button>
+                            <button onclick="adminSetManualWin('${phone}', 'FORCE_LOSS')" class="bg-rose-700 px-2 py-1 rounded text-[9px] font-bold">Loss</button>
+                        </td>
+                        <td class="p-3 space-x-1">
+                            <button onclick="openAdminChatReply('${phone}', '${u.name || 'User'}')" class="bg-purple-600 px-2 py-1 rounded text-[10px] font-bold">Chat</button>
+                            <button onclick="adminEditBalance('${phone}')" class="bg-blue-600 px-2 py-1 rounded text-[10px] font-bold">Edit</button>
+                            <button onclick="adminDeleteUser('${phone}')" class="bg-rose-600 px-2 py-1 rounded text-[10px] font-bold">Del</button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            });
+
+            onValue(ref(db, 'deposits'), (snapshot) => {
+                const dList = document.getElementById('adminDepositList');
+                dList.innerHTML = '';
+                if(!snapshot.exists()) { dList.innerHTML = '<p class="text-slate-500 text-center text-xs">No pending deposits</p>'; return; }
+                snapshot.forEach((child) => {
+                    let d = child.val();
+                    let dKey = child.key;
+                    if(d.status === 'PENDING') {
+                        let div = document.createElement('div');
+                        div.className = "bg-brandBlue p-2.5 rounded-xl flex justify-between items-center text-xs";
+                        div.innerHTML = `<span><b>${d.phone}</b>: ${window.formatINR(d.amount)}<br><span class="text-[10px] text-slate-400">Trx: ${d.trxId}</span></span> <button onclick="approveDeposit('${dKey}', '${d.phone}', ${d.amount})" class="bg-emerald-600 px-3 py-1 rounded-xl font-extrabold shadow">Approve</button>`;
+                        dList.appendChild(div);
+                    }
+                });
+            });
+
+            onValue(ref(db, 'withdraws'), (snapshot) => {
+                const wList = document.getElementById('adminWithdrawList');
+                wList.innerHTML = '';
+                if(!snapshot.exists()) { wList.innerHTML = '<p class="text-slate-500 text-center text-xs">No pending withdrawals</p>'; return; }
+                snapshot.forEach((child) => {
+                    let w = child.val();
+                    let wKey = child.key;
+                    if(w.status === 'PENDING') {
+                        let div = document.createElement('div');
+                        div.className = "bg-brandBlue p-2.5 rounded-xl flex justify-between items-center text-xs";
+                        div.innerHTML = `<span><b>${w.phone}</b>: ${window.formatINR(w.amount)}<br><span class="text-[10px] text-slate-400">UPI: ${w.upiId}</span></span> <button onclick="approveWithdraw('${wKey}')" class="bg-emerald-600 px-3 py-1 rounded-xl font-extrabold shadow">Done</button>`;
+                        wList.appendChild(div);
+                    }
+                });
+            });
+        }
+
+        window.openAdminChatReply = function(phone, name) {
+            activeChatTargetPhone = phone;
+            document.getElementById('adminChatUserTitle').innerText = `Chat with ${name} (${phone})`;
+            document.getElementById('adminChatReplyModal').classList.remove('hidden');
+            document.getElementById('adminChatReplyModal').classList.add('flex');
+
+            onValue(ref(db, 'chats/' + phone), (snapshot) => {
+                const msgList = document.getElementById('adminChatMessagesList');
+                msgList.innerHTML = '';
+                if(!snapshot.exists()) {
+                    msgList.innerHTML = '<div class="text-slate-500 text-center">No messages yet.</div>';
+                    return;
+                }
+                snapshot.forEach((child) => {
+                    let m = child.val();
+                    let div = document.createElement('div');
+                    div.className = m.sender === 'ADMIN' ? 'text-right text-yellow-400' : 'text-left text-slate-200';
+                    div.innerHTML = `<span class="bg-brandDark px-2.5 py-1 rounded-xl inline-block border border-slate-800 text-xs">${m.sender === 'ADMIN' ? 'Admin: ' : ''}${m.message}</span>`;
+                    msgList.appendChild(div);
+                });
+                msgList.scrollTop = msgList.scrollHeight;
+            });
+        }
+
+        window.sendAdminReply = function() {
+            const replyText = document.getElementById('adminReplyInput').value;
+            if(!replyText || !activeChatTargetPhone) return;
+            push(ref(db, 'chats/' + activeChatTargetPhone), {
+                sender: 'ADMIN',
+                message: replyText,
+                time: Date.now()
+            });
+            document.getElementById('adminReplyInput').value = '';
+        }
+
+        window.adminSetManualWin = function(phone, status) {
+            set(ref(db, 'users/' + phone + '/manualWinStatus'), status);
+            alert(`Manual status set to ${status} for ${phone}`);
+        }
+
+        window.adminEditBalance = function(phone) {
+            const newBal = prompt(`Enter new Real Balance for ${phone}:`);
+            if(newBal !== null && !isNaN(newBal)) {
+                set(ref(db, 'users/' + phone + '/realBalance'), parseFloat(newBal));
+                alert('Balance updated!');
+            }
+        }
+
+        window.approveDeposit = function(key, phone, amt) {
+            update(ref(db, 'deposits/' + key), { status: 'APPROVED' });
+            get(ref(db, 'users/' + phone)).then((snap) => {
+                if(snap.exists()) {
+                    let u = snap.val();
+                    let newReal = (u.realBalance || 0) + Number(amt);
+                    let newTotalDep = (u.totalDeposited || 0) + Number(amt);
+                    update(ref(db, 'users/' + phone), { realBalance: newReal, totalDeposited: newTotalDep });
+                    distributeMLMCommission(phone, Number(amt));
+                }
+            });
+            alert('Deposit approved successfully!');
+        }
+
+        window.approveWithdraw = function(key) {
+            update(ref(db, 'withdraws/' + key), { status: 'SUCCESS' });
+            alert('Withdrawal completed!');
+        }
+
+        window.adminDeleteUser = function(phone) {
+            if(confirm('Delete user?')) { remove(ref(db, 'users/' + phone)); }
+        }
+
+        window.saveAdminPayout = function() {
+            const rate = document.getElementById('adminPayoutInput').value;
+            if(rate && !isNaN(rate)) {
+                set(ref(db, 'adminSettings/payoutRate'), Number(rate));
+                currentPayoutRate = Number(rate);
+                document.getElementById('todayPayoutDisplay').innerText = `₹100 Invest = ₹${currentPayoutRate} Profit (${currentPayoutRate}%)`;
+                alert('Payout rate updated permanently!');
+            }
+        }
+
+        window.saveAdminOffer = function() {
+            const txt = document.getElementById('adminOfferInput').value;
+            if(txt) {
+                set(ref(db, 'adminSettings/offerText'), txt);
+                document.getElementById('scrollingBannerText').innerText = txt;
+                alert('Banner updated permanently!');
+            }
+        }
+
+        window.saveAdminSettings = function() {
+            const upi = document.getElementById('adminUpiInput').value;
+            const fileInput = document.getElementById('adminLogoFileInput');
+            
+            if(upi) {
+                set(ref(db, 'adminSettings/upiId'), upi);
+                currentUpiId = upi;
+                generateDynamicQRCode(upi);
+            }
+
+            if(fileInput.files && fileInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const base64Img = e.target.result;
+                    set(ref(db, 'adminSettings/logoBase64'), base64Img);
+                    updateLogoEverywhere(base64Img);
+                    alert('Logo and permanent settings saved successfully!');
+                };
+                reader.readAsDataURL(fileInput.files[0]);
+            } else {
+                alert('Permanent settings saved!');
+            }
+        }
+
+        window.saveVipWinPhone = function() {
+            const phone = document.getElementById('adminVipPhoneInput').value.trim();
+            if(phone) {
+                set(ref(db, 'adminSettings/vipWinPhone'), phone);
+                alert(`VIP Win set for phone: ${phone}`);
+            }
+        }
+
+        window.openModal = function(id) { document.getElementById(id).classList.remove('hidden'); document.getElementById(id).classList.add('flex'); }
+        window.closeModal = function(id) { document.getElementById(id).classList.remove('flex'); document.getElementById(id).classList.add('hidden'); }
+    </script>
+</body>
+</html>
